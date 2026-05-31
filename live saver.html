@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>livesaver - Online Marketplace</title>
+    <style>
+        /* --- CSS Variables (Jumia Inspired) --- */
+        :root {
+            --primary-orange: #04f0f8;
+            --primary-hover: #0b1ae7;
+            --dark-bg: #183de2;
+            --light-bg: #cd2fd3;
+            --text-dark: #131111;
+            --text-grey: #acb5b6;
+            --white: #ffffff;
+            --border-radius: 4px;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .top-bar {
+            background-color: var(--dark-bg);
+            color: var(--white);
+            font-size: 0.8rem;
+            padding: 5px 0;
+            text-align: center;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            text-decoration: none;
+            
+        }
+        .logo span { color: var(--primary-orange); }
+
+        .search-bar {
+            flex-grow: 1;
+            display: flex;
+            background: #f5f5f5;
+            border-radius: var(--border-radius);
+            padding: 2px;
+            border: 1px solid #ddd;
+        }
+
+        .search-bar input {
+            flex-grow: 1;
+            border: none;
+            background: transparent;
+            padding: 10px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .search-bar button {
+            background-color: var(--primary-orange);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .search-bar button:hover { background-color: var(--primary-hover); }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .nav-links a { text-decoration: none; color: var(--text-dark); }
+        .nav-links a:hover { color: var(--primary-orange); }
+
+        /* --- Hero Section --- */
+        .hero {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 250px 1fr 200px;
+            gap: 20px;
+        }
+
+        .categories {
+            background: white;
+            padding: 10px 0;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            font-size: 0.9rem;
+        }
+        .categories ul { list-style: none; }
+        .categories li { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #eee; }
+        .categories li:hover { background: #f9f9f9; color: var(--primary-orange); }
+
+        .banner {
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+            width: 200px;
+        }
+        /* Placeholder for banner image */
+        .banner img {
+            width: 150%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 1.0;
+        }
+
+        .deals-sidebar {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: 100;
+        }
+        .deals-sidebar h3 { color: red; margin-bottom: 10px; }
+        .deals-sidebar button {
+            background: var(--primary-orange);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* --- Product Grid --- */
+        .section-title {
+            max-width: 1200px;
+            margin: 30px auto 15px;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .section-title h2 { color: var(--text-dark); }
+        .view-all { color: var(--primary-orange); text-decoration: none; font-weight: 600; }
+
+        .product-grid {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 10px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            background: #eee;
+        }
+
+        .product-title {
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        .product-description {
+            font-size: 0.85rem;
+            color: var(--text-blackblue);
+            margin-bottom: 10px;
+            min-height: 2.4em;
+        }
+
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .old-price {
+            font-size: 0.8rem;
+            color: var(--text-grey);
+            text-decoration: line-through;
+            margin-left: 5px;
+        }
+
+        .discount-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e5f5fd;
+            color: #eb0808;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 8px;
+            background: white;
+            border: 1px solid var(--primary-orange);
+            color: var(--primary-orange);
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .add-btn:hover {
+            background: var(--primary-orange);
+            color: white;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background: var(--dark-bg);
+            color: #ccc;
+            padding: 40px 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        footer p { margin-bottom: 10px; }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .hero { grid-template-columns: 1fr; }
+            .categories { display: none; } /* Hide sidebar on mobile for simplicity */
+            .banner { height: 150px; }
+            .nav-links { display: none; } /* Simplified nav for mobile */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Notification Bar -->
+    <div class="top-bar">
+        Free Delivery on Orders over mwea town
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">livesaver<span>wholesaler</span></a>
+            
+            <div class="search-bar">
+                <input type="text" placeholder="Search products, brands and categories">
+                <button>SEARCH</button>
+            </div>
+
+            <div class="nav-links">
+                <a href="#">Account</a>
+                <a href="#">Help</a>
+                <a href="#">Cart (0)</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="hero">
+        <!-- Sidebar Categories -->
+        <aside class="categories">
+            <ul>
+                <li>sweets</li>
+                <li>lubricants</li>
+                <li>dawa</li>
+                <li>Products</li>
+                <li>Travel</li>
+                <li>Supermarket</li>
+                <li>Health product</li>
+                <li>battery</li>
+            </ul>
+        </aside>
+
+        <!-- Main Banner  -->
+        <div class="banner">
+            <!-- Replace src with your banner image later -->
+            <img src="" alt="Banner">
+            <h2 style="position: relative; z-index: 2;">FLASH SALE</h2>
+        </div>
+
+        <!-- Deals Sidebar -->
+        <div class="deals-sidebar">
+            <h3>DEALS MOTO MOTO</h3>
+            <img src="" style="height: 2;width: 0;">
+            <p>substances x</p>
+            <button>VIEW DEAL</button>
+        </div>
+    </div>
+
+    <!-- Product Section -->
+    <div class="section-title">
+        <h2>bidhaa mbalimbali</h2>
+        <a href="#" class="view-all">VIEW ALL ></a>s
+    </div>
+
+    <div class="product-grid">
+        <div class="product-card">
+            <img src="imagess/sacchrine.jpg" alt="Product 1" class="product-img">
+            <div class="product-title">Product 1</div>
+            <div class="product-description">sacchrine</div>
+            <div class="product-price">Ksh 160.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/tingting.jpg" alt="Product 2" class="product-img">
+            
+            <div class="product-title">Product 2</div>
+            <div class="product-description">Tingting</div>
+            <div class="product-price">Ksh 200.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/shell yellow advance.jpg" alt="Product 3" class="product-img">
+            <div class="product-title">Product 3</div>
+            <div class="product-description">shell advance yellow</div>
+            <div class="product-price">Ksh 580.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/juicy fruit.jpg" alt="Product 4" class="product-img">
+            <div class="product-title">Product 4</div>
+            <div class="product-description">juicy fruit</div>
+            <div class="product-price">Ksh 140.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/chestcof.jpg" alt="Product 5" class="product-img">
+            <div class="product-title">Product 5</div>
+            <div class="product-description">chestcof</div>
+            <div class="product-price">Ksh 350</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/celltape big.jpg" alt="Product 6" class="product-img">
+            <div class="product-title">Product 6</div>
+            <div class="product-description"> celltape big</div>
+            <div class="product-price">Ksh 1000.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/07.jpg" alt="Product 7" class="product-img">
+            <div class="product-title">Product 7</div>
+            <div class="product-description"> pk</div>
+            <div class="product-price">Ksh 370.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/08.jpg" alt="Product 8" class="product-img">
+            <div class="product-title">Product 8</div>
+            <div class="product-description">panadol extra</div>
+            <div class="product-price">Ksh 800.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/09.jpg" alt="Product 9" class="product-img">
+            <div class="product-title">Product 9</div>
+            <div class="product-description"> gomba</div>
+            <div class="product-price">Ksh 160.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/10.jpg" alt="Product 10" class="product-img">
+            <div class="product-title">Product 10</div>
+            <div class="product-description"> big G</div>
+            <div class="product-price">Ksh 180.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/11.jpg" alt="Product 11" class="product-img">
+            <div class="product-title">Product 11</div>
+            <div class="product-description"> superstar</div>
+            <div class="product-price">Ksh 220.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/12.jpg" alt="Product 12" class="product-img">
+            <div class="product-title">Product 12</div>
+            <div class="product-description"> panadol</div>
+            <div class="product-price">Ksh 600.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/13.jpg" alt="Product 13" class="product-img">
+            <div class="product-title">Product 13</div>
+            <div class="product-description">sweets</div>
+            <div class="product-price">Ksh 200.00</div>
+        </div>
+        <div class="product-card">
+            <img src="imagess/14.jpg">
+            <div class="product-title">Product 14</div>
+            <div class="product-description">mawe </div>
+            <div class="product-price">Ksh 300.00</div>
+        </div>
+        <div class="product-card">
+            <img src="">
+            <div class="product-title">Product 15</div>
+            <div class="product-description"> not available</div>
+            <div class="product-price">Ksh 00.00</div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 livesaver wholesales. All rights reserved.</p>
+        <p>we serve you with dignty.</p>
+        <p>this webpage is still in its alpha stage to those who ever experience technical issues</p>
+        <p>iif you would like a wep page email whymewells@gmail.com</p>
+        <p>property of livesaver wholesaler and whymewells</p>
+    </footer>
+
+    
+</body>
+</html>
